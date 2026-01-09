@@ -1,0 +1,101 @@
+# Algorithmic Trading System Configuration
+# See PRD.md for detailed documentation
+
+ibkr:
+  paper:
+    host: "127.0.0.1"
+    port: 4002                    # TWS paper trading port
+    client_id: 11
+    timeout: 30
+    readonly: false
+
+  # Uncomment for live trading (requires confirmation)
+  live:
+    host: "127.0.0.1"
+    port:  7496                 # TWS live trading port
+    client_id: 12
+    timeout: 30
+    readonly: false
+
+strategies:
+  - id: sma_spy
+    type: sma_crossover
+    mode: paper
+    budget: 10000.00
+    enabled: true
+    symbols:
+      - QQQ
+      - SPY
+      - AAPL
+      - MSFT
+      - GOOGL
+      - TSLA
+      - IWM
+      - DIA
+      - VTI
+      - NVDA
+    params:
+      fast_period: 10
+      slow_period: 50
+      stop_loss_pct: 0.02
+    risk:
+      max_position_pct: 0.20
+      max_loss_per_trade_pct: 0.02
+      max_daily_loss_pct: 0.05
+      max_open_positions: 3
+      require_stop_loss: true
+
+  - id: rsi_qqq
+    type: rsi_mean_reversion
+    mode: paper
+    budget: 10000.00
+    enabled: true
+    symbols:
+      - QQQ
+      - SPY
+      - AAPL
+      - MSFT
+      - GOOGL
+      - TSLA
+      - IWM
+      - DIA
+      - VTI
+      - NVDA
+    params:
+      rsi_period: 14
+      oversold: 30
+      overbought: 70
+      stop_loss_pct: 0.03
+      take_profit_pct: 0.05
+    risk:
+      max_position_pct: 0.25
+      max_loss_per_trade_pct: 0.02
+      max_daily_loss_pct: 0.05
+      max_open_positions: 2
+      require_stop_loss: true
+  - id: hold_spy
+    type: buy_and_hold
+    mode: paper
+    budget: 10000.00
+    enabled: true
+    symbols:
+      - SPY
+    params:
+      take_profit_pct: 0.20    # Sell when +20% profit
+    risk:
+      max_position_pct: 1.0    # Use 100% of budget
+      require_stop_loss: false  # No stop loss
+      max_open_positions: 1
+
+
+notifications:
+  enabled: false
+  # telegram_bot_token: "your_bot_token"
+  # telegram_chat_id: "your_chat_id"
+
+db_path: "data/trading.db"
+log_level: "INFO"
+log_file: "logs/trading.log"
+
+require_confirmation_for_live: true
+global_max_loss_pct: 0.10
