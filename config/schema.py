@@ -15,6 +15,7 @@ class IBKRConnectionConfig(BaseModel):
     client_id: int = 1
     timeout: int = 30
     readonly: bool = False
+    ssl: bool = False
 
 
 class IBKRConfig(BaseModel):

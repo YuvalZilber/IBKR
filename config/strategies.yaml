@@ -5,17 +5,19 @@ ibkr:
   paper:
     host: "127.0.0.1"
     port: 4002                    # TWS paper trading port
-    client_id: 11
+    client_id: 0
     timeout: 30
     readonly: false
+    ssl: false
 
   # Uncomment for live trading (requires confirmation)
   live:
     host: "127.0.0.1"
     port:  7496                 # TWS live trading port
-    client_id: 12
+    client_id: 0
     timeout: 30
     readonly: false
+    ssl: false
 
 strategies:
   - id: sma_spy

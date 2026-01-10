@@ -1,6 +1,7 @@
 """Interactive Brokers implementation using ib_insync."""
 
 import logging
+import random
 import time
 from typing import Any
 
@@ -66,13 +67,33 @@ class IBKRBroker(Broker):
                 f"{self._config.host}:{self._config.port}"
             )
 
-            self._ib.connect(
-                host=self._config.host,
-                port=self._config.port,
-                clientId=self._config.client_id,
-                timeout=self._config.timeout,
-                readonly=self._config.readonly,
-            )
+            client_id = self._config.client_id
+            if not client_id or client_id <= 0:
+                client_id = random.randint(1000, 9999)
+                logger.info(
+                    f"Generated clientId {client_id} for IBKR ({self._mode})"
+                )
+
+            connect_kwargs = {
+                "host": self._config.host,
+                "port": self._config.port,
+                "clientId": client_id,
+                "timeout": self._config.timeout,
+                "readonly": self._config.readonly,
+            }
+            if self._config.ssl:
+                connect_kwargs["ssl"] = True
+
+            try:
+                self._ib.connect(**connect_kwargs)
+            except TypeError as e:
+                if "ssl" not in connect_kwargs:
+                    raise
+                logger.warning(
+                    "ib_insync does not support ssl parameter; retrying without SSL"
+                )
+                connect_kwargs.pop("ssl", None)
+                self._ib.connect(**connect_kwargs)
 
             # Wait for connection
             time.sleep(1)
